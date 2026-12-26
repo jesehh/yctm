@@ -165,6 +165,11 @@ And the matching eye grid for blinks and eyelid openness:
 The grids are for the script and for human eyes. They never go into the
 generator; only the timeline in seconds does.
 
+And the face tracking overlay itself, landmarks following the reference
+face frame by frame:
+
+![Face tracking overlay](images/face-tracking.jpg)
+
 ## Step 4: Blur the reference face
 
 Then I blur the performer's face in the reference video: a soft oval that
