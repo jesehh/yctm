@@ -15,6 +15,35 @@ and the face database is the key.** All three have to work together. A great
 prompt with the wrong reference still fails. A great reference without an
 identity fence gives you someone else's face.
 
+> [!IMPORTANT]
+> The reference owns **when** things happen. The character owns **how much**.
+
+## Workflow overview
+
+1. Build the character identity: anchor, expression, detail and body sheets.
+2. Analyze the reference: lip-sync, blinks, gestures, timing.
+3. Prepare the reference: blur the performer's face, keep motion and audio.
+4. Assemble the inputs, one role per image or video.
+5. Generate once, then audit identity and timing frame by frame.
+6. Finish outside the generator: upscale, frame rate, encode.
+
+## Contents
+
+- [Tools I use](#tools-i-use)
+- [Prerequisites](#prerequisites)
+- [Step 1: Build the face database from a proven frame](#step-1-build-the-face-database-from-a-proven-frame)
+- [Step 2: Audit the reference before spending credit](#step-2-audit-the-reference-before-spending-credit)
+- [Step 3: Read the lip-sync frame by frame](#step-3-read-the-lip-sync-frame-by-frame)
+- [Step 4: Blur the reference face](#step-4-blur-the-reference-face)
+- [Step 5: Assemble the inputs, one role each](#step-5-assemble-the-inputs-one-role-each)
+- [Step 6: Write the prompt like a fence, not a wish](#step-6-write-the-prompt-like-a-fence-not-a-wish)
+- [Step 7: Audit the result frame by frame](#step-7-audit-the-result-frame-by-frame)
+- [Step 8: Finish outside the generator](#step-8-finish-outside-the-generator)
+- [Troubleshooting](#troubleshooting)
+- [Limitations](#limitations)
+- [Responsible use](#responsible-use)
+
+
 
 ## Tools I use
 
@@ -38,6 +67,20 @@ identity fence gives you someone else's face.
 - **YuNet / OpenCV** — face detection for blurring the reference face.
 - **ffmpeg** — blurring the reference face at high bitrate, and finishing
   the result (upscale, frame rate, bitrate) outside the generator.
+
+## Prerequisites
+
+**Required:** Muse Video 2 access, ffmpeg, and reference images of your
+own character.
+
+**Recommended:** Python with MediaPipe Face Landmarker for measuring
+lip-sync and blinks.
+
+**Optional:** RTMW via rtmlib for hand/body gesture tracking, and
+OpenCV/YuNet for face detection and blurring.
+
+This workflow is tuned for vertical selfie/performance videos. Reference
+clips around 10–15 seconds, close-up, with subtle movement work best.
 
 ## Step 1: Build the face database from a proven frame
 
@@ -72,13 +115,9 @@ visible, never a wide grin.
 
 Example sheets from my own character database:
 
-| Anchor sheet | Expression sheet |
-| --- | --- |
-| ![Anchor sheet](images/anchor-sheet.jpg) | ![Expression sheet](images/expression-sheet.jpg) |
+<p><img src="images/anchor-sheet.jpg" width="48%" alt="Anchor sheet: four proven frames of the character face"> <img src="images/expression-sheet.jpg" width="48%" alt="Expression sheet: six expressions on a plain background"></p>
 
-| Macro detail sheet | Iris macro | Full-body sheet |
-| --- | --- | --- |
-| ![Macro detail sheet](images/macro-detail-sheet.jpg) | ![Iris macro](images/iris-macro.jpg) | ![Full-body sheet](images/full-body-sheet.jpg) |
+<p><img src="images/macro-detail-sheet.jpg" width="32%" alt="Macro detail sheet: eyes, nose, lips, ear"> <img src="images/iris-macro.jpg" width="32%" alt="Iris macro"> <img src="images/full-body-sheet.jpg" width="32%" alt="Full-body sheet, front and back"></p>
 
 These sheets can be made with GPT Image or Nano Banana from the proven frames.
 
@@ -294,6 +333,36 @@ owns *how much*. Her expression ceiling, her mouth scale, her calmness
 stay hers. Measurements help here too, because they show me exactly which
 gestures exist, so I can choose the few worth copying instead of copying
 everything by default.
+
+## Troubleshooting
+
+| Problem | Likely cause | Fix |
+| --- | --- | --- |
+| Face morphs into the reference performer | Identity leak | Strengthen the identity lock, blur the reference face at high bitrate, check sheet quality |
+| Mouth moves during pauses | No measured lip seals in the prompt | Add the closed-mouth intervals from the frame reading, with exact seconds |
+| Wrong hand gestures | Gestures guessed, not measured | Track the key gestures, simplify the instruction, copy timing not every micro-gesture |
+| Face differs between videos | Sheets rebuilt from sheets | Rebuild every sheet from the proven anchor frame |
+| Blurry output | Low-bitrate reference or finishing | Encode the blurred reference around 12 Mbps, finish at 1080x1920 |
+| Unnatural camera movement | Camera directions too complex | Keep one-hand handheld language, simplify |
+
+These are diagnostic starting points, not guarantees.
+
+## Limitations
+
+- Face consistency is not guaranteed. My own bar is ten videos with the
+  same face before calling it consistent, and I am not there yet.
+- Blurring reduces identity leak; it does not eliminate it.
+- Lip-sync measurement is an estimate from landmarks, not ground truth.
+- Different songs, camera angles and performers give different results.
+- The workflow is optimized for vertical selfie/performance clips.
+
+## Responsible use
+
+Use reference videos you own or have permission to use. Respect the
+original performer's likeness and privacy, check music/audio licensing
+before publishing, and do not claim someone else's performance as your
+own. Blurring the face is an identity-control technique, not permission
+to use copyrighted footage.
 
 ## What I would tell myself at the start
 
