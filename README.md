@@ -42,6 +42,7 @@ identity fence gives you someone else's face.
 - [Troubleshooting](#troubleshooting)
 - [Limitations](#limitations)
 - [Responsible use](#responsible-use)
+- [Contributions welcome](#contributions-welcome)
 
 
 
@@ -380,3 +381,19 @@ to use copyrighted footage.
 
 That is the whole method. Nothing here is a secret ingredient; the order is
 the ingredient.
+
+## Contributions welcome
+
+Pull requests are very welcome. This guide grows from experiments, and
+the most valuable contributions are tested ones:
+
+- **Original motion without a reference video** — if you found a way to
+  give the character its own movement and timing instead of copying a
+  reference, that is the experiment I want most.
+- Better lip-sync or gesture measurement, with real before/after proof.
+- Prompt fence improvements that survived an actual generation.
+- Troubleshooting cases from your own failures.
+
+Please include what you tested, what changed, and honest notes on what
+still fails. Untested theory is fine in an issue; pull requests should
+carry evidence.
