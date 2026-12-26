@@ -151,14 +151,16 @@ The reference video is the engine. If it is wrong, no prompt saves you.
 
 What works for me:
 - A close-up selfie with subtle movement
-- A handheld camera that visibly moves
+- A camera whose movement you can read clearly, handheld or fixed.
+  Handheld references are my proven pattern; what matters is that the
+  prompt describes the camera the reference actually has
 - A song that is not in my character's lip-sync weak spot
 - A face that is not overly bright or dominant in the frame
 - No mirror flips, nothing stuck on the head or face (cat-ear hoodies,
   earphones, big glasses)
 
 What failed, proven: a male performer with big expressions (the mouth opens
-far too wide), a static camera, a bright dominant face, objects on the head,
+far too wide), a bright dominant face, objects on the head,
 a flip in the middle. I audit every reference against this list before
 writing a single prompt line, and I change only one big variable per video
 so failures stay traceable.
@@ -269,12 +271,14 @@ The structure:
 5. **SET AND LIGHTING** — the exact room from the plate, never mirrored.
    One light source, named precisely, with a color anchor. No second lamp,
    no global color grade, mild phone grain, no beauty filter.
-6. **CAMERA AND REALISM** — one continuous shot, front phone selfie at arm's
-   length, slightly below eye level, wide lens feel, handheld micro-shake,
-   framing drift, autofocus pulses, mild motion blur. The camera stays in
-   her hand, arm and shoulder anchoring the frame, never floating. If the
-   camera moves on the beat, it moves on sparse downbeats only and rests
-   between beats.
+6. **CAMERA AND REALISM** — one continuous shot. Describe the camera the
+   reference actually has, never assume handheld: if the reference is a
+   handheld selfie, say one hand holds the phone throughout, arm and
+   shoulder anchoring the frame, wide lens feel, micro-shake and framing
+   drift; if it is a fixed camera, say locked-off tripod framing and do
+   not invent handheld movement. Camera language that contradicts the
+   reference fights the motion transfer. If the camera moves on the
+   beat, it moves on sparse downbeats only and rests between beats.
 7. **Close** — duration, vertical 9:16, copy @Video1's audio exactly.
 
 Prompt rules I follow:
@@ -344,7 +348,7 @@ everything by default.
 | Wrong hand gestures | Gestures guessed, not measured | Track the key gestures, simplify the instruction, copy timing not every micro-gesture |
 | Face differs between videos | Sheets rebuilt from sheets | Rebuild every sheet from the proven anchor frame |
 | Blurry output | Low-bitrate reference or finishing | Encode the blurred reference around 12 Mbps, finish at 1080x1920 |
-| Unnatural camera movement | Camera directions too complex | Keep one-hand handheld language, simplify |
+| Unnatural camera movement | Camera language contradicts the reference | Describe the camera the reference actually has, handheld or fixed, and simplify |
 
 These are diagnostic starting points, not guarantees.
 
