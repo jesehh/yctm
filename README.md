@@ -1,0 +1,308 @@
+# YCTM — Your Character, Their Motion
+
+Copy the motion, expression and timing of a reference video, but keep the face of your own original character, consistently, video after video. Built around Muse Video 2.
+
+
+I kept failing at the same thing: every new generation, my character's face
+morphed into the person in the reference video. New prompt, same leak. New
+master sheet, same leak.
+
+What finally worked was not a magic prompt. It was a workflow. Here is the
+whole thing, exactly as I run it.
+
+The short version: **the reference is the engine, the prompt is the fence,
+and the face database is the key.** All three have to work together. A great
+prompt with the wrong reference still fails. A great reference without an
+identity fence gives you someone else's face.
+
+
+## Tools I use
+
+- **Muse Video 2** — the video generator. The character sheets, location
+  plate and blurred reference go in here.
+- **GPT Image / Nano Banana** — for rebuilding clean character sheets and location
+  plates from the proven anchor frame. The exact model matters less than
+  this rule: every sheet is rebuilt from the anchor face, never from a
+  previous sheet of a sheet.
+- **MediaPipe Face Landmarker** — reads the reference frame by frame:
+  mouth opening, lip seals, blinks. This is my lip-sync measuring tool.
+- **RTMW (via rtmlib), optional** — whole-body tracking, 133 keypoints.
+  MediaPipe reads the face well but hands and body gestures are where I
+  used to misread references. RTMW gives those gestures exact seconds:
+  when a hand rises, points, or touches the chin. Honest cost: in balanced
+  mode on CPU, rendering a 15-second tracked overlay took me about
+  12 minutes. I use it when a reference has hand gestures worth measuring,
+  not on every video. The measurements still never go into the prompt raw;
+  I pick the few gesture seconds that matter and write them as plain
+  movement language.
+- **YuNet / OpenCV** — face detection for blurring the reference face.
+- **ffmpeg** — blurring the reference face at high bitrate, and finishing
+  the result (upscale, frame rate, bitrate) outside the generator.
+
+## Step 1: Build the face database from a proven frame
+
+This was the turning point. I stopped anchoring my character on a studio
+master sheet, because a master sheet is a reinterpretation: the cheeks, the
+hair strands, the whole feel of the face had already shifted.
+
+Instead, I took frames from the one generated video where her face was
+exactly right, and built the database from those:
+
+- **Anchor sheet** — four frames of her face from the proven video (hero
+  frame, opening frame, an expression frame, a three-quarter angle),
+  reconstructed cleanly and combined into one sheet to save input slots.
+- **Expression sheet** — six expressions on a plain background: neutral,
+  gentle smile, happy smile, surprised, pout, eyes closed smiling.
+- **Macro detail sheet** — eyes and under-eye makeup, any distinguishing mark, nose,
+  closed lips, teeth slightly visible, ear and earring.
+- **Full-body sheet** — front and back, the outfit she wears, natural
+  head-to-body proportions.
+- **Location plate** — one chosen camera angle of the room, not a wide shot
+  of the whole place. The plate is shot from the final selfie position, with
+  the center foreground empty where she will sit.
+
+Every sheet is built from the anchor face, never from a studio translation.
+Plain backgrounds. One role per image.
+
+Write your character's locks down so they never drift: face shape, any
+distinguishing marks and exactly where they sit, accessories, hair, nails,
+and an expression ceiling such as a gentle smile with teeth slightly
+visible, never a wide grin.
+
+
+Example sheets from my own character database:
+
+| Anchor sheet | Expression sheet |
+| --- | --- |
+| ![Anchor sheet](images/anchor-sheet.jpg) | ![Expression sheet](images/expression-sheet.jpg) |
+
+| Macro detail sheet | Iris macro | Full-body sheet |
+| --- | --- | --- |
+| ![Macro detail sheet](images/macro-detail-sheet.jpg) | ![Iris macro](images/iris-macro.jpg) | ![Full-body sheet](images/full-body-sheet.jpg) |
+
+These sheets can be made with GPT Image or Nano Banana from the proven frames.
+
+### How to make the sheets (your character will differ)
+
+1. Pull frames from the one generated video where the face was exactly
+   right: a hero frame, an opening frame, an expression frame, a
+   three-quarter angle. ffmpeg extracts them.
+2. Rebuild each frame cleanly in Nano Banana or GPT Image: same face,
+   same marks, same makeup, plain background, no reshaping. Nano Banana
+   stays closest to the original face; GPT Image is better for outfit
+   sheets and full-body proportions.
+3. Build every other sheet from that anchor face, never from a sheet of
+   a sheet: six expressions on a plain background, macro details (eyes,
+   nose, lips, ear), an iris macro, and a front/back full-body sheet.
+   Full-body prompts must say natural head-to-body proportions, or the
+   head comes out too big.
+4. Write your own locks with placeholders, for example:
+   `distinguishing mark: [yours, exact position]`,
+   `makeup: [yours]`, `hair: [yours]`, `accessories: [yours]`,
+   `expression ceiling: [yours, e.g. gentle smile, never a wide grin]`.
+5. Audit every sheet before it enters a video: marks in the right
+   place and nowhere else, makeup not widened, accessories paired,
+   hair clean and voluminous. Throw away sheets that drift; do not try
+   to patch them later in the video prompt.
+
+## Step 2: Audit the reference before spending credit
+
+The reference video is the engine. If it is wrong, no prompt saves you.
+
+What works for me:
+- A close-up selfie with subtle movement
+- A handheld camera that visibly moves
+- A song that is not in my character's lip-sync weak spot
+- A face that is not overly bright or dominant in the frame
+- No mirror flips, nothing stuck on the head or face (cat-ear hoodies,
+  earphones, big glasses)
+
+What failed, proven: a male performer with big expressions (the mouth opens
+far too wide), a static camera, a bright dominant face, objects on the head,
+a flip in the middle. I audit every reference against this list before
+writing a single prompt line, and I change only one big variable per video
+so failures stay traceable.
+
+## Step 3: Read the lip-sync frame by frame
+
+Muse Video 2 hears the song and moves the mouth on its own. That is the
+foundation, but on its own it lip-syncs through everything, including the
+moments where the performer stops singing and just poses.
+
+So before touching the reference, I measure it. A small script using
+MediaPipe Face Landmarker reads every frame: mouth opening, closed /
+touching / slightly open / open / wide open states, eyelid openness for
+blinks, plus numbered mouth and eye crops so I can verify visually.
+
+From that I pull the moments that matter:
+- The exact seconds her lips seal shut
+- The widest openings, and how the performer's mouth scale compares to my
+  character's (in one video the performer opened her mouth 2.4x wider than
+  my character ever should)
+- Long closed-lip poses while the vocals keep going
+- The closing pout
+- Blinks and eye closures
+- Big head movements and hand-to-head contact, with start times
+
+The measurements never go into the prompt. The model does not understand
+numbers like mouth-aspect-ratio. What goes in is plain movement language
+with exact seconds: "Lips seal briefly at 2.30, 3.43 and 5.37s. Hold a
+closed-lip pose 8.70–9.60s despite continuing vocals. Hold a closed soft
+pout from 13.73s to the end."
+
+That last part is the difference. Without the timeline, she sings through
+the poses. With it, she knows when to stop.
+
+This is what the measurement looks like. Numbered mouth crops, one per
+frame, so lip seals and openings can be verified visually:
+
+![Numbered mouth grid](images/mouth-grid.jpg)
+
+And the matching eye grid for blinks and eyelid openness:
+
+![Numbered eye grid](images/eye-grid.jpg)
+
+The grids are for the script and for human eyes. They never go into the
+generator; only the timeline in seconds does.
+
+## Step 4: Blur the reference face
+
+Then I blur the performer's face in the reference video: a soft oval that
+follows the face, hair frame still visible, face completely gone. The
+original audio stays untouched.
+
+Two rules learned the hard way:
+- **Encode the blurred reference at high bitrate, around 12 Mbps.** My first
+  blurred reference was 2.7 Mbps and the whole result came out mushy.
+- **Blur alone does not break identity.** If every other input is identical
+  to a previous result, the model reconstructs the same face from head
+  shape, hair framing and pose. Blur works as part of the package: real
+  anchor database + high-bitrate blur + measured timeline.
+
+## Step 5: Assemble the inputs, one role each
+
+My proven setup is five images and one video:
+
+1. `@Image1` anchor sheet — facial identity, the highest anchor
+2. `@Image2` expression sheet — expression range
+3. `@Image3` macro detail — facial detail
+4. `@Image4` full body — wardrobe and body
+5. `@Image5` location plate — the room only
+6. `@Video1` blurred reference — movement, camera and audio only
+
+Muse Video 2 officially accepts up to 20 reference images, 5 videos and 5
+audio clips, so there is room to grow. But I only claim what I have proven,
+and this set is proven across different locations and outfits.
+
+## Step 6: Write the prompt like a fence, not a wish
+
+My prompts run close to the 4,000-character cap, and every character works.
+The structure:
+
+1. **Role line** — what each input is for.
+2. **IDENTITY LOCK (immutable)** — her face comes exclusively from @Image1,
+   the highest identity anchor. If references conflict, @Image1 wins for the
+   face. Same full cheeks, rounded jawline, eye shape, iris color, brows,
+   nose, lips, skin tone, under-eye makeup, hairline. Exactly the distinguishing marks from the anchor, no more, no less.
+   A matching pair of earrings. Then the forbidden list: never the
+   performer's face, eye color, nose, makeup, brows, lips, body, hair,
+   skin, clothes or room. "@Video1 supplies motion only, never identity."
+   Never reconstruct a face from behind the blur; her face stays sharp,
+   never blurred. No drift, face swap, beautification or reshaping.
+   @Image1–3 decide WHO, @Video1 decides HOW.
+3. **PERFORMANCE TRANSFER** — head and shoulder movement, eyeline, hand
+   contact, lip articulation, timing and framing from @Video1. Calm gaze
+   into the lens. Natural blinks, with the measured blink seconds. The
+   lip-sync timeline from Step 3, with every mouth opening shrunk to her
+   scale: small parted lips, gentle smile, teeth slightly visible, never a
+   wide open O or wide grin.
+4. **WARDROBE, HAIR, LIPS, NAILS** — the outfit from the full-body sheet,
+   described completely, including print layout and text. Hair clean and
+   voluminous, face-crossing strand moving naturally, never one rigid X.
+   Lip color described in the prompt only; I never edit the master images
+   to change makeup.
+5. **SET AND LIGHTING** — the exact room from the plate, never mirrored.
+   One light source, named precisely, with a color anchor. No second lamp,
+   no global color grade, mild phone grain, no beauty filter.
+6. **CAMERA AND REALISM** — one continuous shot, front phone selfie at arm's
+   length, slightly below eye level, wide lens feel, handheld micro-shake,
+   framing drift, autofocus pulses, mild motion blur. The camera stays in
+   her hand, arm and shoulder anchoring the frame, never floating. If the
+   camera moves on the beat, it moves on sparse downbeats only and rests
+   between beats.
+7. **Close** — duration, vertical 9:16, copy @Video1's audio exactly.
+
+Prompt rules I follow:
+- Source your terminology from the generative-video community and
+  cinematography guides. Do not invent terms and hope.
+- Audit duplication. Strategic repetition on identity stays; neutral
+  doubles get cut. Never cut an important lock to make room.
+- Drop blocks for things not visible in frame. A lamp lock only goes in
+  when the lamp itself is visible, not just its glow.
+- Never tell the model to follow the gaze or blinks of a blurred face. It
+  cannot read them. Write gaze and blinks from your measurements instead.
+- Name logos and prints explicitly and completely, or remove them
+  completely. Half-describing a logo gives you half a logo.
+
+Before generating, I read the full prompt once, section by section, and
+check it against the inputs. Then one generation at full target duration.
+No throwaway test clips. Regenerate only after judging the result.
+
+## Step 7: Audit the result frame by frame
+
+I check the key moments: identity did not leak from the reference, distinguishing marks
+count and position, cheeks and jaw did not slim down, under-eye makeup did
+not widen, earrings present, hair volume, outfit and print correct, room
+not mirrored, light color right, hands and fingers sane, lip-sync seals and
+poses landing on their seconds.
+
+Problems get reported with timestamps and a cause tied to evidence. One
+variable changes next time.
+
+## Step 8: Finish outside the generator
+
+Clarity is two layers. First, clean high-bitrate inputs; a low-quality
+reference poisons everything downstream. Second, finishing:
+
+- Upscale to 1080×1920
+- Raise to 30 fps (frame duplication is fine; interpolation is optional and
+  can morph faces and hands)
+- H.264 around 12 Mbps so platform compression has something to work with
+- SDR Rec.709, original audio
+- No color grading, no added grain or detail filters. Those change her face
+  and make it look more AI, not less.
+
+I do this in ffmpeg. The prompt generates the raw clip; finishing is
+editing, not generating.
+
+
+## Copy the timing, not every micro-gesture
+
+One lesson from my most recent video: copying the reference too exactly
+also looks wrong. The timing, lip-sync seals and big gesture beats should
+land on their seconds, but if every tiny head tilt and expression is
+cloned, the character stops feeling like herself and starts feeling like
+the performer wearing her face.
+
+So now I split it: the reference owns *when* things happen, the character
+owns *how much*. Her expression ceiling, her mouth scale, her calmness
+stay hers. Measurements help here too, because they show me exactly which
+gestures exist, so I can choose the few worth copying instead of copying
+everything by default.
+
+## What I would tell myself at the start
+
+- One good video is easy. The same face across ten videos is the actual
+  problem, and it is the industry's problem too, not a beginner mistake.
+  Meta's own documentation says references keep a character consistent,
+  but not always exactly.
+- Two consistent videos are an indication, not proof. My standard is ten.
+- The model is strong with complex prompts. It reads the timeline, lands
+  the closing pout on the second, keeps clothing text readable. But it only
+  does that when the inputs are prepared properly.
+- Do not share a raw prompt and expect it to transfer. The prompt is the
+  fence. Without the database, the blurred reference and the measured
+  timeline, the same prompt produces the failures I started with.
+
+That is the whole method. Nothing here is a secret ingredient; the order is
+the ingredient.
