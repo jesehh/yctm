@@ -195,22 +195,18 @@ pout from 13.73s to the end."
 That last part is the difference. Without the timeline, she sings through
 the poses. With it, she knows when to stop.
 
-This is what the measurement looks like. Numbered mouth crops, one per
-frame, so lip seals and openings can be verified visually:
+This is what the measurement looks like: numbered crops, one per frame,
+so lip seals, openings and blinks can be verified visually.
 
-![Numbered mouth grid](images/mouth-grid.jpg)
+<p align="center">
+<img src="images/mouth-grid.jpg" width="48%" alt="Numbered mouth grid, one crop per frame">
+<img src="images/eye-grid.jpg" width="48%" alt="Numbered eye grid, one crop per frame">
+</p>
+<p align="center"><em>Left: mouth grid for lip seals and openings. Right: eye grid for blinks and eyelid openness.</em></p>
 
-And the matching eye grid for blinks and eyelid openness:
-
-![Numbered eye grid](images/eye-grid.jpg)
-
-The grids are for the script and for human eyes. They never go into the
-generator; only the timeline in seconds does.
-
-And the face tracking overlay itself, landmarks following the reference
-face frame by frame:
-
-![Face tracking overlay](images/face-tracking.jpg)
+> [!NOTE]
+> The grids are for the script and for human eyes. They never go into
+> the generator; only the timeline in seconds does.
 
 ## Step 4: Blur the reference face
 
